@@ -1,0 +1,17 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local Python environments
+.venv/
+venv/
+.env
+
+# Local conversation databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*-journal
+*-shm
+*-wal
+*.backup-*

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OpenCode Conversation Editor</title>
+    <link rel="stylesheet" href="{{ url_for("static", filename="editor.css") }}">
+</head>
+<body>
+    {% macro hidden(name, value) -%}
+        <input type="hidden" name="{{ name }}" value="{{ value }}">
+    {%- endmacro %}
+
+    {% macro transcript_entry(item, kind, title, preview="") %}
+        <a class="entry {{ kind }}Link" href="{{ view_url(session=session.id, q=query, **{kind: item.id}) }}#editor"
+            {% if selected.kind == kind and selected.id == item.id %}aria-current="true"{% endif %}>
+            <strong>{{ title|capitalize }}</strong>
+            {% if preview %}<span class="preview">{{ preview }}</span>{% endif %}
+        </a>
+    {% endmacro %}
+
+    {% set page_url = request.full_path if request.query_string else request.path %}
+    <form class="row toolbar" method="post" action="{{ url_for("open_database") }}" aria-label="Database">
+        {{ hidden("next", page_url) }}
+        <input name="path" value="{{ database_path or default_path }}"
+            placeholder="Path to opencode.db" aria-label="Database path" spellcheck="false" required>
+        <button>Open</button>
+        <button formaction="{{ url_for("backup_database") }}" formnovalidate
+            {% if not database_path %}disabled{% endif %}>Back up</button>
+    </form>
+
+    {% for category, notice in get_flashed_messages(with_categories=true) %}
+        <p class="notice" role="{{ "alert" if category == "error" else "status" }}">{{ notice }}</p>
+    {% endfor %}
+
+    {% if database_path %}
+        <main>
+            <aside class="pane">
+                <form class="row" method="get" action="{{ url_for("index") }}" role="search">
+                    <input type="search" name="q" value="{{ query }}" placeholder="Search conversations"
+                        aria-label="Search conversations">
+                    <button>Search</button>
+                    {% if query %}<a href="{{ url_for("index") }}" aria-label="Clear search">Clear</a>{% endif %}
+                </form>
+                <nav class="scrollList" aria-label="Conversations">
+                    {% for item in sessions %}
+                        <a class="entry" href="{{ view_url(session=item.id, q=query) }}#conversation"
+                            title="{{ item.title }}" {% if item.id == session.id %}aria-current="page"{% endif %}>
+                            {{ item.title }}
+                        </a>
+                    {% else %}
+                        <p>{{ "No matches." if query else "No conversations." }}</p>
+                    {% endfor %}
+                </nav>
+            </aside>
+
+            {% if session %}
+                <section id="conversation" class="pane" aria-label="Transcript">
+                    <form class="row" method="post" action="{{ url_for("save_title") }}">
+                        {{ hidden("session", session.id) }}
+                        {{ hidden("next", page_url) }}
+                        <input name="title" value="{{ session.title }}" aria-label="Conversation title"
+                            spellcheck="false" required>
+                        <button>Save title</button>
+                    </form>
+                    <div class="scrollList">
+                        {% for message in messages %}
+                            <article>
+                                {{ transcript_entry(message, "message", message.data.get("role") or "Message") }}
+                                {% for part in message.parts %}
+                                    {{ transcript_entry(part, "part", part.data.get("type") or "Part", part.data|part_preview) }}
+                                {% endfor %}
+                            </article>
+                        {% else %}
+                            <p>No messages.</p>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+
+            {% if selected %}
+                <section id="editor" class="pane" aria-label="Editor">
+                    {% if selected.text is not none %}
+                        <label class="row">
+                            <input id="jsonMode" type="checkbox" {% if request.args.get("mode") == "json" %}checked{% endif %}>
+                            Raw JSON
+                        </label>
+                    {% endif %}
+
+                    {% set selection = {selected.kind: selected.id} %}
+                    {% for mode in ("text", "json") if selected[mode] is not none %}
+                        {% set next_url = view_url(session=session.id, q=query, mode=mode, **selection) %}
+                        <form class="editForm" data-mode="{{ mode }}" method="post" action="{{ url_for("save_part") }}">
+                            {{ hidden("kind", selected.kind) }}
+                            {{ hidden("id", selected.id) }}
+                            {{ hidden("next", next_url ~ "#editor") }}
+                            <textarea name="{{ mode }}" aria-label="{{ "Raw JSON" if mode == "json" else "Text" }}"
+                                spellcheck="false" {% if mode == "json" %}wrap="off"{% endif %}>
+{{ selected[mode] }}</textarea>
+                            <div class="row actions">
+                                <button form="deleteSelection">Delete {{ selected.kind }}</button>
+                                <button type="reset">Revert</button>
+                                <button class="save" name="mode" value="{{ mode }}">Save</button>
+                            </div>
+                        </form>
+                    {% endfor %}
+                    <form id="deleteSelection" hidden method="post" action="{{ url_for("delete_" ~ selected.kind) }}"
+                        data-confirm="{{ "Delete this part?" if selected.kind == "part" else "Delete this message and all of its parts?" }}"
+                        onsubmit="return confirm(this.dataset.confirm)">
+                        {{ hidden(selected.kind, selected.id) }}
+                        {{ hidden("next", view_url(session=session.id, q=query) ~ "#editor") }}
+                    </form>
+                </section>
+            {% endif %}
+        </main>
+    {% endif %}
+    <script>
+        for (const list of document.querySelectorAll(".scrollList")) {
+            const entry = list.querySelector("[aria-current]");
+            if (entry && entry.offsetTop + entry.offsetHeight > list.clientHeight) {
+                list.scrollTop = entry.offsetTop;
+            }
+        }
+    </script>
+</body>
+</html>

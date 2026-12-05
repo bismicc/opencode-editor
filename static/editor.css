@@ -1,0 +1,199 @@
+:root {
+    color-scheme: dark;
+    font: 14px/1.5 system-ui, sans-serif;
+    background: #171717;
+    color: #eee;
+    --divider: 1px solid #444;
+}
+
+* {
+    box-sizing: border-box;
+    border-radius: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 100dvh;
+    margin: 0;
+}
+
+p, form {
+    margin: 0;
+}
+
+input, textarea, button {
+    padding: 5px 8px;
+    border: 1px solid #666;
+    background: #111;
+    color: inherit;
+    font: inherit;
+}
+
+::placeholder {
+    color: #aaa;
+}
+
+button {
+    background: #262626;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+a {
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid #ddd;
+    outline-offset: -2px;
+}
+
+.row, .pane, .editForm {
+    display: flex;
+    gap: 8px;
+}
+
+.row {
+    align-items: center;
+}
+
+.row input:not([type="checkbox"]) {
+    flex: 1;
+    min-width: 0;
+}
+
+.toolbar, .notice, .pane {
+    padding: 8px;
+}
+
+.toolbar, .notice {
+    border-bottom: var(--divider);
+}
+
+.notice {
+    overflow-wrap: anywhere;
+}
+
+main {
+    display: grid;
+    grid-template-columns: clamp(180px, 22%, 280px) repeat(2, minmax(0, 1fr));
+    flex: 1;
+    min-height: 0;
+}
+
+.pane, .editForm {
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.pane + .pane {
+    border-left: var(--divider);
+}
+
+.scrollList {
+    position: relative;
+    min-height: 0;
+    overflow: auto;
+}
+
+.entry {
+    display: block;
+    padding: 5px 8px;
+    overflow: hidden;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+button:hover:not(:disabled) {
+    border-color: #aaa;
+}
+
+.entry:hover {
+    background: #252525;
+}
+
+.entry[aria-current] {
+    background: #393939;
+}
+
+.partLink {
+    padding-left: 22px;
+}
+
+.preview {
+    margin-left: 6px;
+    color: #bbb;
+}
+
+article + article {
+    border-top: var(--divider);
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+}
+
+#jsonMode {
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    margin: 0;
+    padding: 0;
+}
+
+#jsonMode:checked {
+    background: #ddd;
+}
+
+#editor:has(#jsonMode:checked) [data-mode="text"],
+#editor:has(#jsonMode:not(:checked)) [data-mode="json"] {
+    display: none;
+}
+
+.editForm, textarea {
+    flex: 1;
+}
+
+textarea {
+    min-height: 15rem;
+    resize: none;
+    font: 13px/1.5 Consolas, monospace;
+}
+
+.actions {
+    flex-wrap: wrap;
+}
+
+.save {
+    margin-left: auto;
+    background: #ddd;
+    color: #111;
+}
+
+@media (max-width: 760px) {
+    body {
+        height: auto;
+    }
+
+    main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pane + .pane {
+        border-left: 0;
+        border-top: var(--divider);
+    }
+
+    .scrollList {
+        max-height: 42dvh;
+    }
+}
