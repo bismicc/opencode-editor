@@ -6,7 +6,7 @@ AI usage disclosure : Very Low (some css)
 
 ## Possible use cases
 
--Editing the response of the ai to be *more desirable* **cough cough..** ***Jailbreaking***
+-Editing the response of the ai to be *more desirable* **cough cough..** ***Jailbreaking***  
 -Giving AI an identity crisis
 
 ## Requirements
