@@ -4,6 +4,11 @@ A small Flask app for reading and editing the conversations in an OpenCode SQLit
 
 AI usage disclosure : Very Low (some css)
 
+## Possible use cases
+
+-Editing the response of the ai to be *more desirable* **cough cough..** ***Jailbreaking***
+-Giving AI an identity crisis
+
 ## Requirements
 
 -Python 3.10 or newer
