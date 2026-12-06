@@ -6,13 +6,26 @@ import webview
 from werkzeug.serving import BaseWSGIServer, make_server
 import app as editor
 
-default_db_path = os.path.expanduser("~/.local/share/opencode/opencode.db")
+database_locations = [
+    "~/.local/share/opencode/opencode.db",
+    "~/Library/Application Support/opencode/opencode.db"
+]
+
+
+def find_database():
+    for location in database_locations:
+        path = os.path.expanduser(location)
+        if os.path.isfile(path):
+            return path
+
+    return os.path.expanduser(database_locations[0])
 
 
 def serve(server: BaseWSGIServer, database_path: str):
     if os.path.isfile(database_path):
         try:
             editor.use_database(database_path)
+            print(f"loaded {database_path}")
         except sqlite3.Error as error:
             print(f"could not open {database_path}: {error}")
 
@@ -25,7 +38,7 @@ def serve(server: BaseWSGIServer, database_path: str):
 
 
 if __name__ == "__main__":
-    database_path = sys.argv[1] if len(sys.argv) > 1 else default_db_path
+    database_path = sys.argv[1] if len(sys.argv) > 1 else find_database()
     editor.app.config["DB_PATH"] = database_path
 
     server = make_server("127.0.0.1", 0, editor.app)

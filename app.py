@@ -13,6 +13,14 @@ app.config["DB_PATH"] = ""
 database: Database | None = None
 
 
+@app.after_request
+def disable_cache(response):
+    # The page reads live SQLite tables, a cached copy hides new conversations
+    response.headers["Cache-Control"] = "no-store"
+
+    return response
+
+
 @app.template_filter()
 def part_preview(data: dict):
     kind = data.get("type")
@@ -20,7 +28,7 @@ def part_preview(data: dict):
         return " ".join(str(data.get("text") or "").split())[:160]
 
     if kind == "tool":
-        return data.get("tool") or ""
+        return data.get("tool") or data.get("name") or ""
 
     return ""
 

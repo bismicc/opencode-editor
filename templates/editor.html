@@ -45,8 +45,8 @@
                 <nav class="scrollList" aria-label="Conversations">
                     {% for item in sessions %}
                         <a class="entry" href="{{ view_url(session=item.id, q=query) }}#conversation"
-                            title="{{ item.title }}" {% if item.id == session.id %}aria-current="page"{% endif %}>
-                            {{ item.title }}
+                            title="{{ item.title or "Untitled" }}" {% if item.id == session.id %}aria-current="page"{% endif %}>
+                            {{ item.title or "Untitled" }}
                         </a>
                     {% else %}
                         <p>{{ "No matches." if query else "No conversations." }}</p>
@@ -59,14 +59,14 @@
                     <form class="row" method="post" action="{{ url_for("save_title") }}">
                         {{ hidden("session", session.id) }}
                         {{ hidden("next", page_url) }}
-                        <input name="title" value="{{ session.title }}" aria-label="Conversation title"
+                        <input name="title" value="{{ session.title or "" }}" aria-label="Conversation title"
                             spellcheck="false" required>
                         <button>Save title</button>
                     </form>
                     <div class="scrollList">
                         {% for message in messages %}
                             <article>
-                                {{ transcript_entry(message, "message", message.data.get("role") or "Message") }}
+                                {{ transcript_entry(message, "message", message.role or "Message") }}
                                 {% for part in message.parts %}
                                     {{ transcript_entry(part, "part", part.data.get("type") or "Part", part.data|part_preview) }}
                                 {% endfor %}
